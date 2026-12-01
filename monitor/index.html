@@ -10,7 +10,7 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <title>PharmaLogger Monitor</title>
-<!-- PharmaLogger Monitor — หน้าโหลดผ่าน GitHub Pages (loader 1.1.0)
+<!-- PharmaLogger Monitor — หน้าโหลดผ่าน GitHub Pages (loader 1.1.1)
      เปิดหน้าเว็บ Monitor ของแต่ละเครื่องด้วย ?api=<ลิงก์ Web app /exec> และรองรับแจ้งเตือนบนมือถือ (Web Push)
      PharmaLogger V6.0 พัฒนาโดย นายเฉลิมพล ศรีนวลแสง นวก.สธ.ชพ. -->
 <style>
@@ -32,7 +32,7 @@ ul{padding-left:18px}
 <script>
 (function () {
   'use strict';
-  var VER = '1.1.0';
+  var VER = '1.1.1';
   var RX = /^https:\/\/script\.google\.com\/(?:a\/macros\/[A-Za-z0-9.\-]+|macros)\/s\/[A-Za-z0-9_\-]{20,120}\/exec$/;
   var BASE = location.href.split('?')[0].split('#')[0].replace(/[^\/]*$/, '');
   var qs = new URLSearchParams(location.search), api = (qs.get('api') || '').trim();
@@ -119,7 +119,7 @@ ul{padding-left:18px}
       });
     }
     window.MON_LOADER = {
-      version: '1.1.0', api: API, link: BASE + '?api=' + encodeURIComponent(API),
+      version: '1.1.1', api: API, link: BASE + '?api=' + encodeURIComponent(API),
       pushState: function (key) {
         var why = support(), st = { supported: !why, reason: why, ios: ios, standalone: standalone, perm: window.Notification ? Notification.permission : 'default', subscribed: false, endpoint: '' };
         if (why) return Promise.resolve(st);
@@ -130,7 +130,8 @@ ul{padding-left:18px}
         var why = support(); if (why) return Promise.reject(new Error(why));
         var perm = Notification.requestPermission();
         return Promise.resolve(perm).then(function (p) {
-          if (p !== 'granted') throw new Error('ไม่ได้รับอนุญาตให้แจ้งเตือน — เปิดสิทธิ์การแจ้งเตือนของเว็บไซต์นี้ในการตั้งค่าเบราว์เซอร์');
+          if (p === 'denied') throw new Error('การแจ้งเตือนของเว็บนี้ถูกบล็อกไว้ — เปิดสิทธิ์ตามขั้นตอนในกรอบสีเหลือง แล้วโหลดหน้าใหม่และกดอีกครั้ง');
+          if (p !== 'granted') throw new Error('ยังไม่ได้กด "อนุญาต" — กดปุ่มอีกครั้งแล้วเลือก "อนุญาต" ในหน้าต่างที่เด้งขึ้น');
           return ensureReg();
         }).then(function (reg) {
           return reg.pushManager.getSubscription().then(function (old) {
