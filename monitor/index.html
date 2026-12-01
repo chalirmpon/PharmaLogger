@@ -10,9 +10,9 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <title>PharmaLogger Monitor</title>
-<!-- PharmaLogger Monitor — หน้าโหลดผ่าน GitHub Pages (loader 1.1.1)
+<!-- PharmaLogger Monitor — หน้าโหลดผ่าน GitHub Pages (loader 1.1.2)
      เปิดหน้าเว็บ Monitor ของแต่ละเครื่องด้วย ?api=<ลิงก์ Web app /exec> และรองรับแจ้งเตือนบนมือถือ (Web Push)
-     PharmaLogger V6.0 พัฒนาโดย นายเฉลิมพล ศรีนวลแสง นวก.สธ.ชพ. -->
+     พัฒนาโดย นายเฉลิมพล ศรีนวลแสง นวก.สธ.ชพ. -->
 <style>
 html,body{margin:0;background:#f2f6f6;color:#0f1f1d;font:15px/1.55 Sarabun,"Noto Sans Thai",Tahoma,sans-serif}
 .box{max-width:560px;margin:40px auto;padding:22px;background:#fff;border:1px solid #e1e9e8;border-radius:16px;box-shadow:0 2px 8px rgba(0,0,0,.05)}
@@ -32,7 +32,7 @@ ul{padding-left:18px}
 <script>
 (function () {
   'use strict';
-  var VER = '1.1.1';
+  var VER = '1.1.2';
   var RX = /^https:\/\/script\.google\.com\/(?:a\/macros\/[A-Za-z0-9.\-]+|macros)\/s\/[A-Za-z0-9_\-]{20,120}\/exec$/;
   var BASE = location.href.split('?')[0].split('#')[0].replace(/[^\/]*$/, '');
   var qs = new URLSearchParams(location.search), api = (qs.get('api') || '').trim();
@@ -53,7 +53,7 @@ ul{padding-left:18px}
       '<form id="f"><input id="u" placeholder="วางลิงก์ Web app ที่ลงท้ายด้วย /exec" autocomplete="off"><button>เปิด</button></form>' +
       (r.length ? '<div class="muted" style="margin-top:14px">เปิดล่าสุด</div><ul>' + r.map(function (x) {
         return '<li><a href="?api=' + encodeURIComponent(x.api) + '">' + esc(x.name || 'เครื่อง') + '</a></li>'; }).join('') + '</ul>' : '') +
-      '<div class="muted" style="margin-top:14px">Loader ' + VER + ' • PharmaLogger V6.0 พัฒนาโดย นายเฉลิมพล ศรีนวลแสง นวก.สธ.ชพ.</div>');
+      '<div class="muted" style="margin-top:14px">Loader ' + VER + ' พัฒนาโดย นายเฉลิมพล ศรีนวลแสง นวก.สธ.ชพ.</div>');
     document.getElementById('f').addEventListener('submit', function (e) {
       e.preventDefault();
       var v = document.getElementById('u').value.trim().replace(/\?.*$/, '');
