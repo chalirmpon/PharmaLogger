@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0f766e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>PharmaLogger Monitor</title>
+<!-- PharmaLogger Monitor — หน้าโหลดผ่าน GitHub Pages (loader 1.1.0)
+     เปิดหน้าเว็บ Monitor ของแต่ละเครื่องด้วย ?api=<ลิงก์ Web app /exec> และรองรับแจ้งเตือนบนมือถือ (Web Push)
+     PharmaLogger V6.0 พัฒนาโดย นายเฉลิมพล ศรีนวลแสง นวก.สธ.ชพ. -->
+<style>
+html,body{margin:0;background:#f2f6f6;color:#0f1f1d;font:15px/1.55 Sarabun,"Noto Sans Thai",Tahoma,sans-serif}
+.box{max-width:560px;margin:40px auto;padding:22px;background:#fff;border:1px solid #e1e9e8;border-radius:16px;box-shadow:0 2px 8px rgba(0,0,0,.05)}
+h1{font-size:20px;margin:0 0 6px;display:flex;align-items:center;gap:10px}
+h1 img{width:40px;height:40px;border-radius:10px}
+.muted{color:#687b78;font-size:13.5px}
+input{width:100%;box-sizing:border-box;height:42px;border:1px solid #d2dddc;border-radius:10px;padding:0 12px;font:inherit;margin:10px 0}
+button,.btn{height:42px;padding:0 16px;border-radius:10px;border:1px solid #0f766e;background:#0f766e;color:#fff;font:inherit;font-weight:600;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
+.err{background:#fee2e2;color:#991b1b;border:1px solid #fca5a5;border-radius:10px;padding:10px 12px;margin:12px 0}
+.spin{width:34px;height:34px;border:3px solid #d2dddc;border-top-color:#0f766e;border-radius:50%;animation:sp 1s linear infinite;margin:80px auto 12px}
+@keyframes sp{to{transform:rotate(360deg)}}
+ul{padding-left:18px}
+</style>
+</head>
+<body>
+<div id="ld"><div class="spin"></div><div class="muted" style="text-align:center">กำลังเปิด PharmaLogger Monitor…</div></div>
+<script>
+(function () {
+  'use strict';
+  var VER = '1.1.0';
+  var RX = /^https:\/\/script\.google\.com\/(?:a\/macros\/[A-Za-z0-9.\-]+|macros)\/s\/[A-Za-z0-9_\-]{20,120}\/exec$/;
+  var BASE = location.href.split('?')[0].split('#')[0].replace(/[^\/]*$/, '');
+  var qs = new URLSearchParams(location.search), api = (qs.get('api') || '').trim();
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function recent() { try { return JSON.parse(localStorage.getItem('mon_recent') || '[]') || []; } catch (e) { return []; } }
+  function remember(u, name) {
+    try {
+      var r = recent().filter(function (x) { return x.api !== u; });
+      r.unshift({ api: u, name: name || '', t: Date.now() });
+      localStorage.setItem('mon_recent', JSON.stringify(r.slice(0, 8)));
+    } catch (e) {}
+  }
+  function page(html) { document.getElementById('ld').outerHTML = '<div class="box">' + html + '</div>'; }
+  function form(err) {
+    var r = recent();
+    page('<h1><img src="icon-192.png" alt="">PharmaLogger Monitor</h1><div class="muted">เปิดหน้าเว็บติดตามอุณหภูมิ/ความชื้นของเครื่อง PharmaLogger และรับแจ้งเตือนบนมือถือ</div>' +
+      (err ? '<div class="err">' + esc(err) + '</div>' : '') +
+      '<form id="f"><input id="u" placeholder="วางลิงก์ Web app ที่ลงท้ายด้วย /exec" autocomplete="off"><button>เปิด</button></form>' +
+      (r.length ? '<div class="muted" style="margin-top:14px">เปิดล่าสุด</div><ul>' + r.map(function (x) {
+        return '<li><a href="?api=' + encodeURIComponent(x.api) + '">' + esc(x.name || 'เครื่อง') + '</a></li>'; }).join('') + '</ul>' : '') +
+      '<div class="muted" style="margin-top:14px">Loader ' + VER + ' • PharmaLogger V6.0 พัฒนาโดย นายเฉลิมพล ศรีนวลแสง นวก.สธ.ชพ.</div>');
+    document.getElementById('f').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var v = document.getElementById('u').value.trim().replace(/\?.*$/, '');
+      if (!RX.test(v)) return form('ลิงก์ไม่ถูกต้อง — ต้องเป็น https://script.google.com/macros/s/…/exec');
+      location.href = '?api=' + encodeURIComponent(v);
+    });
+  }
+  if (!api) return form('');
+  if (!RX.test(api)) return form('ลิงก์ ?api= ไม่ถูกต้อง — ต้องเป็นลิงก์ Web app ของ Google Apps Script ที่ลงท้ายด้วย /exec');
+
+  // ---------- ส่วนที่ฉีดเข้าหน้าเว็บ Monitor ----------
+  function shim(API, BASE) {
+    function call(fn, args, ok, fail) {
+      fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ mon: 1, fn: fn, args: args }), redirect: 'follow', credentials: 'omit' })
+        .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+        .then(function (j) { if (j && j.ok) { if (ok) ok(j.r); } else throw new Error((j && j.error) || 'เซิร์ฟเวอร์ตอบกลับไม่ถูกต้อง'); })
+        .catch(function (e) { if (fail) fail(e); });
+    }
+    function runner(ok, fail) {
+      return new Proxy({}, { get: function (_, name) {
+        if (name === 'withSuccessHandler') return function (h) { return runner(h, fail); };
+        if (name === 'withFailureHandler') return function (h) { return runner(ok, h); };
+        if (name === 'withUserObject') return function () { return runner(ok, fail); };
+        return function () { call(name === 'monApi' ? 'api' : name, [].slice.call(arguments), ok, fail); };
+      } });
+    }
+    window.google = { script: { run: runner(null, null), host: { close: function () {} } } };
+    // ---- Web Push ----
+    function hash(s) { var h = 0x811c9dc5; for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; } return ('0000000' + h.toString(16)).slice(-8); }
+    var SCOPE = BASE + 's/' + hash(API) + '/';
+    var ua = navigator.userAgent || '', ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+    var standalone = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+    function keyBytes(b64) {
+      var s = (b64 + '===='.slice(b64.length % 4 || 4)).replace(/-/g, '+').replace(/_/g, '/'), raw = atob(s), u = new Uint8Array(raw.length);
+      for (var i = 0; i < raw.length; i++) u[i] = raw.charCodeAt(i);
+      return u;
+    }
+    function sameKey(sub, key) {
+      try {
+        var k = sub.options && sub.options.applicationServerKey; if (!k) return true;
+        var a = new Uint8Array(k), b = keyBytes(key); if (a.length !== b.length) return false;
+        for (var i = 0; i < a.length; i++) if (a[i] !== b[i]) return false;
+        return true;
+      } catch (e) { return true; }
+    }
+    function support() {
+      if (!window.isSecureContext) return 'ต้องเปิดผ่าน https';
+      if (!('serviceWorker' in navigator)) return 'เบราว์เซอร์นี้ไม่รองรับ service worker';
+      if (!('PushManager' in window) || !('Notification' in window))
+        return ios ? (standalone ? 'ต้องใช้ iOS 16.4 ขึ้นไป' : 'iPhone/iPad: แตะปุ่มแชร์ › "เพิ่มไปยังหน้าจอโฮม" แล้วเปิดจากไอคอนบนหน้าจอโฮม (iOS 16.4 ขึ้นไป)')
+                   : 'เบราว์เซอร์นี้ไม่รองรับการแจ้งเตือนแบบ Web Push';
+      return '';
+    }
+    function getReg() { return navigator.serviceWorker.getRegistration(SCOPE); }
+    function ensureReg() {
+      return navigator.serviceWorker.register(BASE + 'sw.js?api=' + encodeURIComponent(API), { scope: SCOPE }).then(function (reg) {
+        if (reg.active) return reg;
+        return new Promise(function (res, rej) {
+          var w = reg.installing || reg.waiting, to = setTimeout(function () { rej(new Error('ติดตั้ง service worker ไม่สำเร็จ (หมดเวลา)')); }, 20000);
+          if (!w) { clearTimeout(to); return res(reg); }
+          w.addEventListener('statechange', function () { if (w.state === 'activated') { clearTimeout(to); res(reg); } if (w.state === 'redundant') { clearTimeout(to); rej(new Error('ติดตั้ง service worker ไม่สำเร็จ')); } });
+        });
+      });
+    }
+    window.MON_LOADER = {
+      version: '1.1.0', api: API, link: BASE + '?api=' + encodeURIComponent(API),
+      pushState: function (key) {
+        var why = support(), st = { supported: !why, reason: why, ios: ios, standalone: standalone, perm: window.Notification ? Notification.permission : 'default', subscribed: false, endpoint: '' };
+        if (why) return Promise.resolve(st);
+        return getReg().then(function (reg) { return reg && reg.pushManager ? reg.pushManager.getSubscription() : null; })
+          .then(function (sub) { if (sub && (!key || sameKey(sub, key))) { st.subscribed = true; st.endpoint = sub.endpoint; } return st; }, function () { return st; });
+      },
+      subscribe: function (key) {
+        var why = support(); if (why) return Promise.reject(new Error(why));
+        var perm = Notification.requestPermission();
+        return Promise.resolve(perm).then(function (p) {
+          if (p !== 'granted') throw new Error('ไม่ได้รับอนุญาตให้แจ้งเตือน — เปิดสิทธิ์การแจ้งเตือนของเว็บไซต์นี้ในการตั้งค่าเบราว์เซอร์');
+          return ensureReg();
+        }).then(function (reg) {
+          return reg.pushManager.getSubscription().then(function (old) {
+            if (old && !sameKey(old, key)) return old.unsubscribe().then(function () { return null; });
+            return old;
+          }).then(function (old) { return old || reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: keyBytes(key) }); });
+        }).then(function (sub) { return JSON.parse(JSON.stringify(sub)); });
+      },
+      unsubscribe: function () {
+        if (support()) return Promise.resolve(null);
+        return getReg().then(function (reg) { return reg ? reg.pushManager.getSubscription() : null; })
+          .then(function (sub) { if (!sub) return null; var ep = sub.endpoint; return sub.unsubscribe().then(function () { return ep; }); });
+      }
+    };
+  }
+  function inject(html, name) {
+    var manifest = {
+      name: (name || 'PharmaLogger Monitor').slice(0, 60), short_name: (name || 'Monitor').slice(0, 24),
+      start_url: location.href.split('#')[0], scope: BASE, display: 'standalone', background_color: '#f2f6f6', theme_color: '#0f766e',
+      icons: [{ src: BASE + 'icon-192.png', sizes: '192x192', type: 'image/png' }, { src: BASE + 'icon-512.png', sizes: '512x512', type: 'image/png' },
+              { src: BASE + 'icon-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' }]
+    };
+    var head = '<script>(' + shim.toString() + ')(' + JSON.stringify(api) + ',' + JSON.stringify(BASE) + ');<\/script>' +
+      '<link rel="manifest" href="data:application/manifest+json,' + encodeURIComponent(JSON.stringify(manifest)) + '">' +
+      '<link rel="icon" href="' + BASE + 'icon-192.png"><link rel="apple-touch-icon" href="' + BASE + 'icon-192.png">' +
+      '<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">' +
+      '<meta name="apple-mobile-web-app-title" content="' + esc((name || 'Monitor').slice(0, 24)) + '">' +
+      '<title>' + esc(name || 'PharmaLogger Monitor') + ' – PharmaLogger Monitor</title>';
+    html = String(html).replace(/<base[^>]*>/i, '');
+    return /<head[^>]*>/i.test(html) ? html.replace(/<head[^>]*>/i, function (m) { return m + head; }) : head + html;
+  }
+  var ctl = typeof AbortController === 'function' ? new AbortController() : null, tmo = setTimeout(function () { if (ctl) ctl.abort(); }, 45000);
+  fetch(api + '?mon=page', { credentials: 'omit', redirect: 'follow', cache: 'no-store', signal: ctl ? ctl.signal : undefined })
+    .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); })
+    .then(function (t) {
+      clearTimeout(tmo);
+      var j; try { j = JSON.parse(t); } catch (e) { throw new Error('เว็บแอปไม่ได้ตอบกลับเป็น Monitor — ตรวจว่า Deploy เป็น "ผู้มีสิทธิ์เข้าถึง: ทุกคน" และใส่ไฟล์ Monitor 1.1.0 แล้ว'); }
+      if (!j || !j.ok || !j.html) throw new Error((j && j.error) || 'เว็บแอปตอบกลับไม่ครบ');
+      var name = ''; try { name = (/var BOOT = (\{.*?\});\n/.exec(j.html) ? JSON.parse(/var BOOT = (\{.*?\});\n/.exec(j.html)[1]).dev : '') || ''; } catch (e) {}
+      remember(api, name);
+      document.open(); document.write(inject(j.html, name)); document.close();
+    })
+    .catch(function (e) {
+      clearTimeout(tmo);
+      form('เปิดเว็บแอปไม่ได้: ' + (e && e.name === 'AbortError' ? 'หมดเวลา (เครือข่ายช้าหรือเว็บแอปไม่ตอบ)' : (e && e.message || e)));
+    });
+})();
+</script>
+</body>
+</html>
