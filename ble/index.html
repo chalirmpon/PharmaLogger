@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer"><meta name="theme-color" content="#081421">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<link rel="icon" href="data:,">
+<title>PharmaLogger · Bluetooth</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;max-width:750px;padding:24px 16px 48px;background:#081421;color:#f2f8ff;font:17px/1.5 system-ui,"Leelawadee UI",sans-serif}
+header,.row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{margin-bottom:26px;color:#50e0cd;font-size:15px}header b{font-size:22px;color:#fff}
+h1,h2,p{margin:0}h1{font-size:23px}h2{font-size:17px;font-weight:500;color:#abc2d4}
+main,article{background:#112538;padding:20px;border-radius:18px}main{border:1px solid #234158}
+button{margin-top:17px;padding:13px;width:100%;border-radius:11px;border:0;background:#08796f;color:white;cursor:pointer;font:inherit;font-weight:600}
+button:disabled{opacity:.65}button:focus-visible{outline:3px solid #ffd076}button.stop{background:#743542}
+p,small{color:#abc2d4;margin-top:7px;display:block}#code{letter-spacing:5px;font-size:34px;font-weight:bold;color:#ffd076}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}article b{font-size:clamp(22px,5vw,34px);font-weight:600;font-variant-numeric:tabular-nums}
+article .row{margin:14px 0 0;flex-wrap:wrap}article .row span{color:#abc2d4}
+.row em{color:#50e0cd;font-size:14px;font-style:normal}
+footer{margin-top:16px;font-size:14px;color:#abc2d4}
+@media(max-width:600px){.grid{grid-template-columns:1fr}article{padding:16px}article .row{margin-top:6px}}
+main p{line-height:1.65}summary{cursor:pointer;color:#83beff;font-weight:600}details{padding:13px 3px 2px}details p{font-size:16px}main{border-top:3px solid #50e0cd}#code{text-align:center;color:#ffd076;letter-spacing:.17em}#status{margin:0 auto 14px;display:block;color:#50e0cd}article b{white-space:nowrap}button{min-height:53px}button:active{filter:brightness(.86)}header{gap:2px}header span{border-radius:6px;margin-right:8px;background:#50e0cd;color:#081421;padding:0 6px}h1{overflow-wrap:anywhere}
+</style></head><body>
+<header><b><span>+</span>PharmaLogger</b>Bluetooth LE</header>
+<main aria-live="polite"><h1 id="title">เชื่อมต่อกับ P4</h1>
+<p id="info">ที่จอ P4 แตะ ตั้งค่า → Bluetooth → เปิดรับ 2 นาที ถ้าขึ้น 1/2 ให้แตะ เพิ่มอุปกรณ์ แล้วกดปุ่มค้นหาด้านล่าง</p>
+<div id="code"></div><button id="action">ค้นหาเครื่อง P4</button></main>
+<details><summary>วิธีเชื่อมต่อสองเครื่องและแก้ปัญหาค้นหาไม่พบ</summary>
+<p>1. เปิด Bluetooth ในระบบของมือถือหรือคอมพิวเตอร์ แล้วกลับมาหน้าเว็บนี้ใน Chrome ไม่ต้องจับคู่จากเมนูระบบ</p>
+<p>2. ที่จอ P4 ตรวจว่ามีเวลานับถอยหลัง เปิดหน้านั้นค้างไว้ แล้วแตะ ค้นหาเครื่อง P4 บนเว็บ เลือกชื่อที่ตรงกับจอ</p>
+<p>3. เมื่อเลข 6 หลักตรงกัน ให้แตะ อนุญาต บน P4 ภายใน 60 วินาที หากเลขต่างกันให้ปฏิเสธ</p>
+<p>4. เปิดหน้าแรกค้างไว้ กด เพิ่มอุปกรณ์ บน P4 แล้วทำซ้ำที่อีกเครื่อง เมื่อขึ้น 2/2 ให้ตรวจเวลารับค่าทั้งคู่</p>
+<p>หากค้นหาไม่พบ ให้ตรวจสิทธิ์อุปกรณ์ใกล้เคียงของ Chrome และเปิดรับใหม่ หากเชื่อมต่อจากแอปแชตให้คัดลอกลิงก์ไปเปิดใน Chrome โดยตรง</p>
+</details>
+<div class="grid" id="grid"></div>
+<article><h2>หน่วยความจำว่างของ P4</h2><div class="row"><span>RAM ภายใน</span><b id="ram">—</b></div><div class="row"><span>PSRAM</span><b id="ps">—</b></div></article>
+<footer id="time">รอข้อมูลจากเครื่อง</footer>
+<small>อ่านค่าโดยตรงผ่าน Bluetooth ค่าที่อ่านได้จะแสดงบนอุปกรณ์นี้เท่านั้น</small>
+<script>
+const $=id=>document.getElementById(id), btn=$('action');
+for(let n=1;n<=2;n++){
+ let a=document.createElement('article');
+ a.innerHTML='<div class="row"><h2>เส้น 0'+n+'</h2><em>SHT4x</em></div><div class="row"><span>อุณหภูมิ</span><b id="t'+n+'">—</b></div><div class="row"><span>ความชื้น</span><b id="h'+n+'">—</b></div>';
+ $('grid').appendChild(a);
+}
+const text=(id,s)=>$(id).textContent=s, uuid=i=>'bd69000'+i+'-98b7-43cf-9f71-71dc36b85cb1';
+let device,timer,revision=0;
+function stop(msg){
+ revision++;clearTimeout(timer);
+ const old=device;device=null;
+ if(old&&old.gatt.connected)old.gatt.disconnect();
+ for(const id of ['ram','ps','t1','h1','t2','h2'])text(id,'—');
+ text('code','');text('time','รอข้อมูลจากเครื่อง');text('title','ยังไม่ได้เชื่อมต่อ');text('info',msg);
+ btn.className='';btn.disabled=false;btn.textContent='ค้นหาเครื่อง P4';
+}
+function format(x){
+ if(x==='OFF')return 'ปิด';
+ if(x==='ERR')return 'อ่านไม่ได้';
+ return x.endsWith('C')?x.slice(0,-1)+' °C':x.slice(0,-1)+' %RH';
+}
+function parse(row,i){
+ const parts=row.split(' ');
+ if(parts.length!==3||parts[0]!==String(i)||!/^(OFF|ERR|-?\d+\.\d{2}C)$/.test(parts[1])||!/^(OFF|ERR|\d+\.\d{2}%)$/.test(parts[2]))throw Error('format');
+ return parts.slice(1).map(format);
+}
+btn.onclick=async()=>{
+ if(device){stop('ตัดการเชื่อมต่อแล้ว หากต้องการเชื่อมต่อใหม่ ให้เปิดรับที่ P4 อีกครั้ง');return}
+ let r=++revision;btn.disabled=true;
+ try{
+  const d=await navigator.bluetooth.requestDevice({filters:[{namePrefix:'PharmaLogger-'}],optionalServices:[uuid(0)]});
+  if(r!==revision)return;
+  device=d;d.addEventListener('gattserverdisconnected',()=>{if(r===revision)stop('การเชื่อมต่อสิ้นสุดแล้ว เปิดรับที่ P4 แล้วลองอีกครั้ง')},{once:true});
+  text('title',d.name);text('info','กำลังอ่านรหัสจากเครื่อง');
+  const g=await d.gatt.connect(),svc=await g.getPrimaryService(uuid(0));
+  let chars={};for(let i=1;i<=4;i++)chars[i]=await svc.getCharacteristic(uuid(i));
+  if(r!==revision)return;
+  async function read(i){
+   let limit;
+   try{
+    const raw=await Promise.race([chars[i].readValue(),new Promise((_,reject)=>{limit=setTimeout(()=>reject(Error('timeout')),12000)})]);
+    return new TextDecoder().decode(raw);
+   }finally{clearTimeout(limit)}
+  }
+  btn.disabled=false;btn.className='stop';btn.textContent='ตัดการเชื่อมต่อ';
+  async function poll(){
+   if(r!==revision)return;
+   try{
+    const state=await read(1);if(r!==revision)return;
+    if(/^CHECK \d{6}$/.test(state)){
+     text('info','เทียบเลขด้านล่างกับจอ P4 หากตรงกันให้แตะ “อนุญาต” บน P4');text('code',state.slice(6));
+    }else if(state==='READY'){
+     let a=parse(await read(2),1),b=parse(await read(3),2),m=(await read(4)).split(' ');
+     if(r!==revision)return;
+     if(m[2]!=='KiB'||!m.slice(0,2).every(x=>/^\d+$/.test(x)))throw Error('memory');
+     text('code','');text('info','เชื่อมต่อแล้ว  ·  อ่านข้อมูลเท่านั้น');
+     text('t1',a[0]);text('h1',a[1]);text('t2',b[0]);text('h2',b[1]);
+     text('ram',m[0]+' KiB');text('ps',(Number(m[1])/1024).toFixed(2)+' MiB');
+     text('time','อ่านข้อมูลล่าสุด '+new Date().toLocaleTimeString('th-TH'));
+    }else throw Error('session');
+    timer=setTimeout(poll,state==='READY'?2500:1100);
+   }catch(e){if(r===revision)stop('อ่านข้อมูลไม่ได้ ตรวจสอบการอนุญาตและระยะห่างจากเครื่อง แล้วลองใหม่')}
+  }
+  poll();
+ }catch(e){if(r===revision)stop(e.name==='NotFoundError'?'ยังไม่ได้เลือกเครื่อง เปิดรับบน P4 แล้วค้นหาอีกครั้ง':'เชื่อมต่อไม่ได้ ตรวจว่าเปิด Bluetooth และอนุญาตให้เบราว์เซอร์เข้าถึงอุปกรณ์แล้ว')}
+};
+window.addEventListener('pagehide',()=>stop('เปิดรับอีกครั้งที่ P4 เพื่อเชื่อมต่อ'));
+if(!window.isSecureContext||!navigator.bluetooth){
+ btn.disabled=true;text('title','เบราว์เซอร์นี้ใช้ Bluetooth ไม่ได้');
+ text('info','เปิดลิงก์ HTTPS นี้ด้วย Chrome บน Android หรือ Chrome และ Edge บน Windows โดยตรง');
+}
+</script></body></html>
