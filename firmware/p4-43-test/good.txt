@@ -1,0 +1,6 @@
+board=JC4880P443
+version=7.14.9
+file=PharmaLogger_P4_V7_14_9.bin
+size=2250928
+sha256=ddd7c29c5a36dd633d556e26c7a6b9594aa1f05d725ed5060e0d203c2e3387e5
+note=รุ่นทดสอบ ห้ามใช้งานจริง
