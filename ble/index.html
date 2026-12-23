@@ -22,13 +22,15 @@ main p{line-height:1.65}summary{cursor:pointer;color:#83beff;font-weight:600}det
 </style></head><body>
 <header><b><span>+</span>PharmaLogger</b>Bluetooth LE</header>
 <main aria-live="polite"><h1 id="title">เชื่อมต่อกับ P4</h1>
-<p id="info">ที่จอ P4 แตะ ตั้งค่า → Bluetooth → เปิดรับ 2 นาที ถ้าขึ้น 1/2 ให้แตะ เพิ่มอุปกรณ์ แล้วกดปุ่มค้นหาด้านล่าง</p>
+<p id="info">ที่จอ P4 แตะ ตั้งค่า › Bluetooth › เปิดรับ 2 นาที แล้วสแกน QR บนจอ หรือกดปุ่มค้นหาด้านล่าง</p>
 <div id="code"></div><button id="action">ค้นหาเครื่อง P4</button></main>
 <details><summary>วิธีเชื่อมต่อสองเครื่องและแก้ปัญหาค้นหาไม่พบ</summary>
+<p>ทางที่ง่ายที่สุด: สแกน QR บนหน้า Bluetooth ของ P4 (รุ่น V7.17 ขึ้นไป) แตะ เชื่อมต่อ แล้วเลือกชื่อเครื่อง ไม่ต้องเทียบเลข QR ใช้ได้ครั้งเดียวและหมดอายุใน 2 นาที</p>
 <p>1. เปิด Bluetooth ในระบบของมือถือหรือคอมพิวเตอร์ แล้วกลับมาหน้าเว็บนี้ใน Chrome ไม่ต้องจับคู่จากเมนูระบบ</p>
 <p>2. ที่จอ P4 ตรวจว่ามีเวลานับถอยหลัง เปิดหน้านั้นค้างไว้ แล้วแตะ ค้นหาเครื่อง P4 บนเว็บ เลือกชื่อที่ตรงกับจอ</p>
 <p>3. เมื่อเลข 6 หลักตรงกัน ให้แตะ อนุญาต บน P4 ภายใน 60 วินาที หากเลขต่างกันให้ปฏิเสธ</p>
 <p>4. เปิดหน้าแรกค้างไว้ กด เพิ่มอุปกรณ์ บน P4 แล้วทำซ้ำที่อีกเครื่อง เมื่อขึ้น 2/2 ให้ตรวจเวลารับค่าทั้งคู่</p>
+<p>iPhone และ iPad ใช้ Bluetooth ผ่านหน้าเว็บไม่ได้ ให้แตะ แดชบอร์ด บนจอ P4 เพื่อเปิดหน้าเว็บดูข้อมูลแทน</p>
 <p>หากค้นหาไม่พบ ให้ตรวจสิทธิ์อุปกรณ์ใกล้เคียงของ Chrome และเปิดรับใหม่ หากเชื่อมต่อจากแอปแชตให้คัดลอกลิงก์ไปเปิดใน Chrome โดยตรง</p>
 </details>
 <div class="grid" id="grid"></div>
@@ -43,7 +45,16 @@ for(let n=1;n<=2;n++){
  $('grid').appendChild(a);
 }
 const text=(id,s)=>$(id).textContent=s, uuid=i=>'bd69000'+i+'-98b7-43cf-9f71-71dc36b85cb1';
-let device,timer,revision=0;
+let device,timer,revision=0,scanned=null;
+// QR บนจอ P4: #<ท้ายชื่อเครื่อง>.<กุญแจใช้ครั้งเดียว> อ่านแล้วลบออกจากที่อยู่ทันที
+function readScan(){
+ const m=/^#([0-9A-F]{6})\.([0-9A-F]{12})$/i.exec(location.hash);
+ if(location.hash)history.replaceState(null,'',location.pathname);
+ if(!m||device)return;
+ scanned={name:'PharmaLogger-'+m[1],key:m[2],until:Date.now()+120000};
+ text('title',scanned.name);text('info','แตะ เชื่อมต่อ แล้วเลือกชื่อนี้ในหน้าต่างที่ขึ้นมา ไม่ต้องเทียบเลข');text('code','');
+ btn.textContent='เชื่อมต่อ';
+}
 function stop(msg){
  revision++;clearTimeout(timer);
  const old=device;device=null;
@@ -66,10 +77,11 @@ btn.onclick=async()=>{
  if(device){stop('ตัดการเชื่อมต่อแล้ว หากต้องการเชื่อมต่อใหม่ ให้เปิดรับที่ P4 อีกครั้ง');return}
  let r=++revision;btn.disabled=true;
  try{
-  const d=await navigator.bluetooth.requestDevice({filters:[{namePrefix:'PharmaLogger-'}],optionalServices:[uuid(0)]});
+  const scan=scanned&&Date.now()<scanned.until?scanned:null;
+  const d=await navigator.bluetooth.requestDevice({filters:[scan?{name:scan.name}:{namePrefix:'PharmaLogger-'}],optionalServices:[uuid(0)]});
   if(r!==revision)return;
-  device=d;d.addEventListener('gattserverdisconnected',()=>{if(r===revision)stop('การเชื่อมต่อสิ้นสุดแล้ว เปิดรับที่ P4 แล้วลองอีกครั้ง')},{once:true});
-  text('title',d.name);text('info','กำลังอ่านรหัสจากเครื่อง');
+  scanned=null;device=d;d.addEventListener('gattserverdisconnected',()=>{if(r===revision)stop('การเชื่อมต่อสิ้นสุดแล้ว เปิดรับที่ P4 แล้วลองอีกครั้ง')},{once:true});
+  text('title',d.name);text('info',scan?'กำลังเชื่อมต่อ':'กำลังอ่านรหัสจากเครื่อง');
   const g=await d.gatt.connect(),svc=await g.getPrimaryService(uuid(0));
   let chars={};for(let i=1;i<=4;i++)chars[i]=await svc.getCharacteristic(uuid(i));
   if(r!==revision)return;
@@ -80,6 +92,9 @@ btn.onclick=async()=>{
     return new TextDecoder().decode(raw);
    }finally{clearTimeout(limit)}
   }
+  // เครื่องไม่รับกุญแจ (หมดเวลา ใช้ไปแล้ว หรือเฟิร์มแวร์เก่า) จะไปเทียบเลข 6 หลักต่อเอง
+  if(scan)try{await chars[1].writeValueWithResponse(new TextEncoder().encode(scan.key))}catch(e){}
+  if(r!==revision)return;
   btn.disabled=false;btn.className='stop';btn.textContent='ตัดการเชื่อมต่อ';
   async function poll(){
    if(r!==revision)return;
@@ -100,11 +115,14 @@ btn.onclick=async()=>{
    }catch(e){if(r===revision)stop('อ่านข้อมูลไม่ได้ ตรวจสอบการอนุญาตและระยะห่างจากเครื่อง แล้วลองใหม่')}
   }
   poll();
- }catch(e){if(r===revision)stop(e.name==='NotFoundError'?'ยังไม่ได้เลือกเครื่อง เปิดรับบน P4 แล้วค้นหาอีกครั้ง':'เชื่อมต่อไม่ได้ ตรวจว่าเปิด Bluetooth และอนุญาตให้เบราว์เซอร์เข้าถึงอุปกรณ์แล้ว')}
+ }catch(e){if(r===revision)stop(e.name==='NotFoundError'?'ยังไม่ได้เลือกเครื่อง เปิดรับบน P4 แล้วสแกน QR หรือค้นหาอีกครั้ง':'เชื่อมต่อไม่ได้ ตรวจว่าเปิด Bluetooth และอนุญาตให้เบราว์เซอร์เข้าถึงอุปกรณ์แล้ว')}
 };
 window.addEventListener('pagehide',()=>stop('เปิดรับอีกครั้งที่ P4 เพื่อเชื่อมต่อ'));
 if(!window.isSecureContext||!navigator.bluetooth){
  btn.disabled=true;text('title','เบราว์เซอร์นี้ใช้ Bluetooth ไม่ได้');
- text('info','เปิดลิงก์ HTTPS นี้ด้วย Chrome บน Android หรือ Chrome และ Edge บน Windows โดยตรง');
-}
+ text('info',/iPhone|iPad|iPod/.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1?
+  'iPhone และ iPad ใช้ Bluetooth ผ่านหน้าเว็บไม่ได้ ให้แตะ แดชบอร์ด บนจอ P4 แล้วสแกนเพื่อเปิดหน้าเว็บดูข้อมูลแทน':
+  'เปิดลิงก์ HTTPS นี้ด้วย Chrome บน Android หรือ Chrome และ Edge บน Windows โดยตรง');
+ if(location.hash)history.replaceState(null,'',location.pathname);
+}else{readScan();addEventListener('hashchange',readScan)}
 </script></body></html>

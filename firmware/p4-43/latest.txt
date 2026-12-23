@@ -1,8 +1,8 @@
 board=JC4880P443
-version=7.16
-file=PharmaLogger_P4_V7_16.bin
-size=2272736
-sha256=ec12673d487adee752b51832497bf3419aff00d1e673bc4187dfc94199fe4cb3
-note=ถาดสี 4 โทน ใช้ได้ทั้งโหมดมืดและสว่าง
-note=อายุจอโดยประมาณในหน้า หน้าจอและซิงก์
-note=ซิงก์โทนสีกับหน้าเว็บสองทาง
+version=7.17
+file=PharmaLogger_P4_V7_17.bin
+size=2335696
+sha256=2b94f730fa16d771b998db1ed33e9c6eb7f40af705e331934314ea72cee305a5
+note=ตั้งค่าผ่านมือถือและ Bluetooth ด้วย QR
+note=กลับหน้าหลักเองหลังไม่แตะจอ 5 นาที
+note=เริ่มไฟล์ใหม่ใน SD Card เมื่อย้ายที่ใช้
