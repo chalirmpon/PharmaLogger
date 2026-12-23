@@ -1,7 +1,7 @@
 board=JC4880P443
-version=7.14
-file=PharmaLogger_P4_V7_14.bin
-size=2251472
-sha256=45418dc422850d0e0d98bd9023e0c7f825d016c348bd2062aad4907d82c4f447
-note=อัปเดตเฟิร์มแวร์ผ่าน WiFi จาก GitHub ได้จากหน้าตั้งค่า
-note=รุ่นใหม่ใช้งานไม่ได้ เครื่องกลับไปใช้รุ่นเดิมเอง
+version=7.14.1
+file=PharmaLogger_P4_V7_14_1.bin
+size=2251680
+sha256=2a721b14b1e2b7814c8aa938f1460209dad951d112b1fed2df644ddf68084cc9
+note=WiFi หลุดระหว่างดาวน์โหลด เครื่องต่อใหม่และโหลดต่อเอง
+note=การวัด การเตือน และการส่งชีตเหมือน V7.14
