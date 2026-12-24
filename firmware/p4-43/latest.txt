@@ -1,8 +1,8 @@
 board=JC4880P443
-version=7.18
-file=PharmaLogger_P4_V7_18.bin
-size=2346752
-sha256=d61169f91a013fb5de21c2218b5bfe85356a85507fa7675106a61f1565f6f360
-note=มือถือต่อ WiFi ตั้งค่าได้แล้ว
-note=โหลด SD Card ผ่าน Bluetooth ได้
-note=Bluetooth หลุดแล้วลองต่อใหม่เอง
+version=7.19
+file=PharmaLogger_P4_V7_19.bin
+size=2367488
+sha256=3a12e6d30d0a5405e6027f951fe39acd80d87068443c55b59c400a5ad2d123d6
+note=กล่องแจ้งเตือนเล็กบนหน้าหลัก ค่าและเวลายังเดิน
+note=ถาดสีขาวดำ และหรี่จอเหลือ 30 20 หรือ 10%
+note=ตั้ง WiFi ของเครื่องจากหน้าเว็บบนคอมพิวเตอร์ได้
