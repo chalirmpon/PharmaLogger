@@ -1,8 +1,8 @@
 board=JC4880P443
-version=7.17
-file=PharmaLogger_P4_V7_17.bin
-size=2335696
-sha256=2b94f730fa16d771b998db1ed33e9c6eb7f40af705e331934314ea72cee305a5
-note=ตั้งค่าผ่านมือถือและ Bluetooth ด้วย QR
-note=กลับหน้าหลักเองหลังไม่แตะจอ 5 นาที
-note=เริ่มไฟล์ใหม่ใน SD Card เมื่อย้ายที่ใช้
+version=7.18
+file=PharmaLogger_P4_V7_18.bin
+size=2346752
+sha256=d61169f91a013fb5de21c2218b5bfe85356a85507fa7675106a61f1565f6f360
+note=มือถือต่อ WiFi ตั้งค่าได้แล้ว
+note=โหลด SD Card ผ่าน Bluetooth ได้
+note=Bluetooth หลุดแล้วลองต่อใหม่เอง

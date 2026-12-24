@@ -19,6 +19,9 @@ article .row{margin:14px 0 0;flex-wrap:wrap}article .row span{color:#abc2d4}
 footer{margin-top:16px;font-size:14px;color:#abc2d4}
 @media(max-width:600px){.grid{grid-template-columns:1fr}article{padding:16px}article .row{margin-top:6px}}
 main p{line-height:1.65}summary{cursor:pointer;color:#83beff;font-weight:600}details{padding:13px 3px 2px}details p{font-size:16px}main{border-top:3px solid #50e0cd}#code{text-align:center;color:#ffd076;letter-spacing:.17em}#status{margin:0 auto 14px;display:block;color:#50e0cd}article b{white-space:nowrap}button{min-height:53px}button:active{filter:brightness(.86)}header{gap:2px}header span{border-radius:6px;margin-right:8px;background:#50e0cd;color:#081421;padding:0 6px}h1{overflow-wrap:anywhere}
+.seg{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:14px}.seg button{margin:0;padding:8px 2px;background:#1b3a52;font-weight:500;min-height:48px}.seg button[aria-pressed=true]{background:#50e0cd;color:#081421;font-weight:700}
+#sd{margin-top:12px;border:1px solid #234158}#bar{height:10px;border-radius:5px;background:#1b3a52;margin-top:16px;overflow:hidden}#bar i{display:block;height:100%;width:0;background:#50e0cd}
+#sdinfo{color:#f2f8ff}#sdinfo.bad{color:#ffb4a8}.save{display:grid;grid-template-columns:1fr 1fr;gap:10px}.scroll{overflow-x:auto}table{width:100%;margin-top:14px;border-collapse:collapse;font-size:15px;font-variant-numeric:tabular-nums}th,td{padding:8px 6px;text-align:right;border-top:1px solid #234158;white-space:nowrap}th{color:#abc2d4;font-weight:500}th:first-child,td:first-child{text-align:left}tr.n td{white-space:normal;color:#83beff;padding-bottom:0}tr.n+tr td{border-top:0;font-size:18px}[hidden]{display:none!important}
 </style></head><body>
 <header><b><span>+</span>PharmaLogger</b>Bluetooth LE</header>
 <main aria-live="polite"><h1 id="title">เชื่อมต่อกับ P4</h1>
@@ -30,10 +33,18 @@ main p{line-height:1.65}summary{cursor:pointer;color:#83beff;font-weight:600}det
 <p>2. ที่จอ P4 ตรวจว่ามีเวลานับถอยหลัง เปิดหน้านั้นค้างไว้ แล้วแตะ ค้นหาเครื่อง P4 บนเว็บ เลือกชื่อที่ตรงกับจอ</p>
 <p>3. เมื่อเลข 6 หลักตรงกัน ให้แตะ อนุญาต บน P4 ภายใน 60 วินาที หากเลขต่างกันให้ปฏิเสธ</p>
 <p>4. เปิดหน้าแรกค้างไว้ กด เพิ่มอุปกรณ์ บน P4 แล้วทำซ้ำที่อีกเครื่อง เมื่อขึ้น 2/2 ให้ตรวจเวลารับค่าทั้งคู่</p>
+<p>โหลดข้อมูลจาก SD Card (เฟิร์มแวร์ V7.18 ขึ้นไป): เมื่อเชื่อมต่อแล้ว เลือกช่วง 24 ชม. 7 วัน 30 วัน หรือทั้งหมด แล้วแตะ โหลดข้อมูลจาก SD Card เปิดหน้านี้ค้างไว้จนครบ จากนั้นบันทึกเป็น Excel หรือ CSV ข้อมูลในการ์ดไม่ถูกแก้หรือลบ</p>
 <p>iPhone และ iPad ใช้ Bluetooth ผ่านหน้าเว็บไม่ได้ ให้แตะ แดชบอร์ด บนจอ P4 เพื่อเปิดหน้าเว็บดูข้อมูลแทน</p>
 <p>หากค้นหาไม่พบ ให้ตรวจสิทธิ์อุปกรณ์ใกล้เคียงของ Chrome และเปิดรับใหม่ หากเชื่อมต่อจากแอปแชตให้คัดลอกลิงก์ไปเปิดใน Chrome โดยตรง</p>
 </details>
 <div class="grid" id="grid"></div>
+<article id="sd"><h2>ข้อมูลใน SD Card</h2>
+<div class="seg" id="range" role="group" aria-label="ช่วงข้อมูล"><button data-d="1">24 ชม.</button><button data-d="7" aria-pressed="true">7 วัน</button><button data-d="30">30 วัน</button><button data-d="0">ทั้งหมด</button></div>
+<button id="load" disabled>โหลดข้อมูลจาก SD Card</button>
+<div id="bar" hidden><i></i></div><p id="sdinfo" role="status">เชื่อมต่อเครื่องก่อน แล้วเลือกช่วงข้อมูล</p>
+<div id="result" hidden><div class="scroll"><table><thead><tr><th>ต่ำสุด</th><th>เฉลี่ย</th><th>สูงสุด</th><th>นอกเกณฑ์</th></tr></thead><tbody id="sum"></tbody></table></div>
+<div class="save"><button id="xlsx">บันทึก Excel</button><button id="csv">บันทึก CSV</button></div></div></article>
+<div style="height:12px"></div>
 <article><h2>หน่วยความจำว่างของ P4</h2><div class="row"><span>RAM ภายใน</span><b id="ram">—</b></div><div class="row"><span>PSRAM</span><b id="ps">—</b></div></article>
 <footer id="time">รอข้อมูลจากเครื่อง</footer>
 <small>อ่านค่าโดยตรงผ่าน Bluetooth ค่าที่อ่านได้จะแสดงบนอุปกรณ์นี้เท่านั้น</small>
@@ -45,7 +56,10 @@ for(let n=1;n<=2;n++){
  $('grid').appendChild(a);
 }
 const text=(id,s)=>$(id).textContent=s, uuid=i=>'bd69000'+i+'-98b7-43cf-9f71-71dc36b85cb1';
-let device,timer,revision=0,scanned=null;
+let device,timer,revision=0,scanned=null,chars={},job=null,data=null,days=7;
+// คำสั่ง Bluetooth ทำได้ทีละอย่าง ต่อคิวไว้ทั้งหมด
+let line=Promise.resolve();
+const turn=f=>{const p=line.then(f,f);line=p.catch(()=>{});return p}, wait=ms=>new Promise(r=>setTimeout(r,ms));
 // QR บนจอ P4: #<ท้ายชื่อเครื่อง>.<กุญแจใช้ครั้งเดียว> อ่านแล้วลบออกจากที่อยู่ทันที
 function readScan(){
  const m=/^#([0-9A-F]{6})\.([0-9A-F]{12})$/i.exec(location.hash);
@@ -62,6 +76,7 @@ function stop(msg){
  for(const id of ['ram','ps','t1','h1','t2','h2'])text(id,'—');
  text('code','');text('time','รอข้อมูลจากเครื่อง');text('title','ยังไม่ได้เชื่อมต่อ');text('info',msg);
  btn.className='';btn.disabled=false;btn.textContent='ค้นหาเครื่อง P4';
+ chars={};if(job)job.end='การเชื่อมต่อหลุดกลางทาง เชื่อมต่อใหม่แล้วโหลดอีกครั้ง';else sdReady('');
 }
 function format(x){
  if(x==='OFF')return 'ปิด';
@@ -75,29 +90,45 @@ function parse(row,i){
 }
 btn.onclick=async()=>{
  if(device){stop('ตัดการเชื่อมต่อแล้ว หากต้องการเชื่อมต่อใหม่ ให้เปิดรับที่ P4 อีกครั้ง');return}
- let r=++revision;btn.disabled=true;
+ let r=++revision,live=false;btn.disabled=true;
  try{
   const scan=scanned&&Date.now()<scanned.until?scanned:null;
   const d=await navigator.bluetooth.requestDevice({filters:[scan?{name:scan.name}:{namePrefix:'PharmaLogger-'}],optionalServices:[uuid(0)]});
   if(r!==revision)return;
-  scanned=null;device=d;d.addEventListener('gattserverdisconnected',()=>{if(r===revision)stop('การเชื่อมต่อสิ้นสุดแล้ว เปิดรับที่ P4 แล้วลองอีกครั้ง')},{once:true});
+  scanned=null;device=d;d.addEventListener('gattserverdisconnected',()=>{if(r===revision&&live)stop('การเชื่อมต่อสิ้นสุดแล้ว เปิดรับที่ P4 แล้วลองอีกครั้ง')});
   text('title',d.name);text('info',scan?'กำลังเชื่อมต่อ':'กำลังอ่านรหัสจากเครื่อง');
-  const g=await d.gatt.connect(),svc=await g.getPrimaryService(uuid(0));
-  let chars={};for(let i=1;i<=4;i++)chars[i]=await svc.getCharacteristic(uuid(i));
+  const open=async()=>{
+   const g=await d.gatt.connect(),svc=await g.getPrimaryService(uuid(0)),c={};
+   for(let i=1;i<=4;i++)c[i]=await svc.getCharacteristic(uuid(i));
+   try{for(const i of [5,6])c[i]=await svc.getCharacteristic(uuid(i))}catch(e){if(!d.gatt.connected)throw e;delete c[5]}   // เฟิร์มแวร์ก่อน V7.18 ไม่มี
+   return c;
+  };
+  // ครั้งแรกหลุดได้บ่อย ลองเองไม่เกิน 3 ครั้ง ระหว่างที่ P4 ยังเปิดรับ
+  let found;
+  for(let n=1;;n++){
+   let limit;
+   try{found=await Promise.race([open(),new Promise((_,no)=>{limit=setTimeout(()=>no(Error('timeout')),15000)})]);break}
+   catch(e){if(r!==revision)return;try{d.gatt.disconnect()}catch(x){}if(n===3)throw e}
+   finally{clearTimeout(limit)}
+   text('info','สัญญาณหลุด กำลังเชื่อมต่อใหม่ ครั้งที่ '+(n+1));await wait(2500);
+   if(r!==revision)return;
+  }
   if(r!==revision)return;
+  live=true;chars=found;
   async function read(i){
    let limit;
    try{
-    const raw=await Promise.race([chars[i].readValue(),new Promise((_,reject)=>{limit=setTimeout(()=>reject(Error('timeout')),12000)})]);
+    const raw=await Promise.race([turn(()=>found[i].readValue()),new Promise((_,reject)=>{limit=setTimeout(()=>reject(Error('timeout')),12000)})]);
     return new TextDecoder().decode(raw);
    }finally{clearTimeout(limit)}
   }
   // เครื่องไม่รับกุญแจ (หมดเวลา ใช้ไปแล้ว หรือเฟิร์มแวร์เก่า) จะไปเทียบเลข 6 หลักต่อเอง
-  if(scan)try{await chars[1].writeValueWithResponse(new TextEncoder().encode(scan.key))}catch(e){}
+  if(scan)try{await turn(()=>found[1].writeValueWithResponse(new TextEncoder().encode(scan.key)))}catch(e){}
   if(r!==revision)return;
   btn.disabled=false;btn.className='stop';btn.textContent='ตัดการเชื่อมต่อ';
   async function poll(){
    if(r!==revision)return;
+   if(job){timer=setTimeout(poll,1000);return}     // กำลังโหลด SD Card ให้ทางกับข้อมูลก่อน
    try{
     const state=await read(1);if(r!==revision)return;
     if(/^CHECK \d{6}$/.test(state)){
@@ -106,7 +137,7 @@ btn.onclick=async()=>{
      let a=parse(await read(2),1),b=parse(await read(3),2),m=(await read(4)).split(' ');
      if(r!==revision)return;
      if(m[2]!=='KiB'||!m.slice(0,2).every(x=>/^\d+$/.test(x)))throw Error('memory');
-     text('code','');text('info','เชื่อมต่อแล้ว  ·  อ่านข้อมูลเท่านั้น');
+     text('code','');text('info','เชื่อมต่อแล้ว  ·  อ่านข้อมูลเท่านั้น');if(!job)sdReady(found[5]?'ok':'old');
      text('t1',a[0]);text('h1',a[1]);text('t2',b[0]);text('h2',b[1]);
      text('ram',m[0]+' KiB');text('ps',(Number(m[1])/1024).toFixed(2)+' MiB');
      text('time','อ่านข้อมูลล่าสุด '+new Date().toLocaleTimeString('th-TH'));
@@ -117,6 +148,150 @@ btn.onclick=async()=>{
   poll();
  }catch(e){if(r===revision)stop(e.name==='NotFoundError'?'ยังไม่ได้เลือกเครื่อง เปิดรับบน P4 แล้วสแกน QR หรือค้นหาอีกครั้ง':'เชื่อมต่อไม่ได้ ตรวจว่าเปิด Bluetooth และอนุญาตให้เบราว์เซอร์เข้าถึงอุปกรณ์แล้ว')}
 };
+// ── โหลดบันทึกจาก SD Card ──
+const WORD=['ปิด','ปกติ','สูงกว่าเกณฑ์','ต่ำกว่าเกณฑ์','นอกเกณฑ์ (ยังไม่ครบเวลาเตือน)','อ่านไม่ได้'], KIND=['อุณหภูมิ','ความชื้น'], UNIT=['°C','%RH'];
+const FAULT={E1:'ไม่พบ SD Card หรือเปิดการ์ดไม่ได้ ตรวจการ์ดที่เครื่อง',E2:'ไม่มีข้อมูลใน SD Card ช่วงนี้ ลองเลือกช่วงที่ยาวขึ้น',E3:'อ่าน SD Card ไม่สำเร็จ ลองอีกครั้ง',E4:'หน่วยความจำของเครื่องไม่พอ ลองเลือกช่วงที่สั้นลง',E5:'ข้อมูลมากเกินไป เลือกช่วงที่สั้นลง',BUSY:'อีกเครื่องกำลังโหลดข้อมูลอยู่ รอสักครู่แล้วลองใหม่',IDLE:'เครื่องหยุดส่งข้อมูล ลองอีกครั้ง'};
+function sdSay(t,bad){text('sdinfo',t);$('sdinfo').className=bad?'bad':''}
+let sdState='';
+function sdReady(s){
+ $('load').disabled=s!=='ok';if(s===sdState)return;sdState=s;if(data&&s==='ok')return;
+ if(s==='ok')sdSay('เลือกช่วง แล้วแตะโหลดข้อมูล');
+ else if(s==='old')sdSay('เครื่องนี้ต้องอัปเดตเป็น V7.18 ก่อน (ตั้งค่า › เฟิร์มแวร์) ถ้าอัปเดตแล้ว ให้ปิดและเปิด Bluetooth ของมือถือ 1 ครั้ง แล้วเชื่อมต่อใหม่',1);
+ else if(!data)sdSay('เชื่อมต่อเครื่องก่อน แล้วเลือกช่วงข้อมูล');
+}
+const CRC=(()=>{const t=new Uint32Array(256);for(let i=0;i<256;i++){let c=i;for(let k=0;k<8;k++)c=c&1?0xEDB88320^c>>>1:c>>>1;t[i]=c>>>0}return(u,c=0)=>{c=~c;for(let i=0;i<u.length;i++)c=t[(c^u[i])&255]^c>>>8;return~c>>>0}})();
+async function download(d){
+ const me=job={end:''},ctl=chars[5],box=chars[6],enc=new TextEncoder();
+ let buf=new Uint8Array(65536),got=0,acked=0,step=1024,size=-1,crc=0,last=Date.now(),gap=false,quiet=0,tries=0,asked=-1,pull=false,lock=null;
+ const take=v=>{
+  if(!v||v.byteLength<4)return;
+  const at=v.getUint8(0)|v.getUint8(1)<<8|v.getUint8(2)<<16,n=v.byteLength-3;
+  if(at!==got){if(at>got&&!pull)gap=true;return}
+  if(got+n>buf.length){const b=new Uint8Array(buf.length*2);b.set(buf);buf=b}
+  buf.set(new Uint8Array(v.buffer,v.byteOffset+3,n),got);got+=n;last=Date.now();tries=0;
+ }, note=e=>take(e.target.value);
+ // ไม่มีคำตอบ 15 วินาที = การเชื่อมต่อค้าง ตัดแล้วให้เชื่อมใหม่ ไม่ปล่อยให้หน้าเว็บรอไม่รู้จบ
+ const ask=f=>{let t;return Promise.race([turn(f),new Promise((_,no)=>{t=setTimeout(()=>{no(Error('เครื่องไม่ตอบสนอง'));if(chars[5]===ctl)stop('การเชื่อมต่อค้าง เปิดรับที่ P4 แล้วลองอีกครั้ง')},15000)})]).finally(()=>clearTimeout(t))};
+ const send=t=>ask(()=>ctl.writeValueWithResponse(enc.encode(t))), check=()=>{if(me.end)throw Error(me.end)};
+ const bar=$('bar').firstChild, show=(p,t)=>{bar.style.width=p+'%';sdSay(t)};
+ $('bar').hidden=false;$('result').hidden=true;$('load').textContent='หยุด';$('load').className='stop';show(0,'กำลังอ่าน SD Card');
+ try{lock=await navigator.wakeLock.request('screen')}catch(e){}
+ try{
+  box.addEventListener('characteristicvaluechanged',note);
+  try{await ask(()=>box.startNotifications())}catch(e){check();pull=true}
+  await send('D'+d);
+  while(size<0||got<size){
+   check();
+   if(size<0){
+    const s=new TextDecoder().decode(await ask(()=>ctl.readValue())),m=/^S(\d+) ([0-9a-f]{8})$/.exec(s);
+    if(m){size=+m[1];crc=parseInt(m[2],16);last=Date.now()}
+    else if(/^P\d+$/.test(s)){show(+s.slice(1)*.15,'กำลังอ่าน SD Card '+s.slice(1)+'%');await wait(250)}
+    else throw Error(FAULT[s]||'เครื่องตอบกลับไม่ถูกต้อง ลองอีกครั้ง');
+   }else if(pull){                                 // ข้อมูลที่เครื่องส่งมาเองไม่ถึง: ขออ่านทีละชิ้น ช้ากว่าแต่แน่นอนกว่า
+    if(asked!==got){asked=got;await send('G'+got)}
+    take(await ask(()=>box.readValue()));
+    if(asked===got){if(Date.now()-last>12000)throw Error('รับข้อมูลไม่ต่อเนื่อง ขยับมือถือเข้าใกล้เครื่องแล้วลองอีกครั้ง');await wait(30)}
+   }else if(got-acked>=step){acked=got;step=Math.min(4096,step*2);await send('A'+got)}
+   else if(gap&&Date.now()>quiet||Date.now()-last>2500){
+    if(++tries>(gap?8:2)){pull=true;gap=false;last=Date.now();continue}
+    gap=false;quiet=Date.now()+500;last=Date.now();step=1024;acked=got;await send('R'+got);
+   }else await wait(25);
+   if(size>0)show(15+85*got/size,'กำลังโหลด '+Math.floor(100*got/size)+'%  เปิดหน้านี้ค้างไว้');
+  }
+  if(CRC(buf.subarray(0,size))!==crc)throw Error('ข้อมูลที่รับมาไม่ครบถ้วน ลองอีกครั้ง');
+  try{await send('A'+size)}catch(e){}               // ได้ครบแล้ว บอกเครื่องให้คืนหน่วยความจำ
+  data=decode(buf.subarray(0,size));data.name=device?device.name:'PharmaLogger';data.days=d;summary();
+ }catch(e){
+  if(chars[5]===ctl)try{await send('X')}catch(x){}
+  sdSay(me.end||(/[ก-๙]/.test(e.message)?e.message:'โหลดข้อมูลไม่สำเร็จ ขยับมือถือเข้าใกล้เครื่องแล้วลองอีกครั้ง'),me.end!=='หยุดโหลดแล้ว');
+  $('result').hidden=!data;
+ }finally{
+  box.removeEventListener('characteristicvaluechanged',note);if(lock)lock.release().catch(()=>{});
+  if(chars[6]===box)turn(()=>box.stopNotifications()).catch(()=>{});
+  job=null;$('bar').hidden=true;$('load').textContent='โหลดข้อมูลจาก SD Card';$('load').className='';$('load').disabled=!chars[5];
+ }
+}
+// 2 = ข้อมูลประกอบ (ความยาว + ข้อความ) ใช้กับทุกแถวถัดไป, 1 = แถวละ 17 ไบต์
+function decode(u){
+ const v=new DataView(u.buffer,u.byteOffset,u.length),rows=[],bases=[];let i=0;
+ while(i<u.length){
+  if(u[i]===2){
+   const n=v.getUint16(i+1,true),c=new TextDecoder().decode(u.subarray(i+3,i+3+n)).split('|');
+   if(c.length!==19)throw Error('ข้อมูลที่รับมาไม่ครบถ้วน ลองอีกครั้ง');
+   bases.push({mac:c[0],sn:[c[1],c[2]],room:[c[3],c[4]],lim:[0,1,2,3].map(k=>[+c[6+3*k],+c[7+3*k]]),prof:c[18]});i+=3+n;
+  }else if(u[i]===1&&bases.length){
+   const st=v.getUint16(i+13,true),x=[];for(let k=0;k<4;k++){const n=v.getInt16(i+5+2*k,true);x.push(n===-32768?null:n/100)}
+   rows.push({t:v.getUint32(i+1,true),x,s:[0,4,8,12].map(k=>st>>k&15),q:[u[i+15],u[i+16]].map(n=>n===255?null:n),b:bases.length-1});i+=17;
+  }else throw Error('ข้อมูลที่รับมาไม่ครบถ้วน ลองอีกครั้ง');
+ }
+ return{rows,bases};
+}
+const pad=n=>String(n).padStart(2,'0'), when=t=>{const d=new Date((t+25200)*1000);return pad(d.getUTCDate())+'/'+pad(d.getUTCMonth()+1)+'/'+d.getUTCFullYear()+' '+pad(d.getUTCHours())+':'+pad(d.getUTCMinutes())+':'+pad(d.getUTCSeconds())};
+function stats(){
+ const out=[],end=data.bases[data.bases.length-1];
+ for(let k=0;k<4;k++){let n=0,sum=0,lo=1e9,hi=-1e9,bad=0,fail=0;
+  for(const r of data.rows){const v=r.x[k];if(r.s[k]===5)fail++;if(v===null)continue;n++;sum+=v;if(v<lo)lo=v;if(v>hi)hi=v;const l=data.bases[r.b].lim[k];if(v<l[0]||v>l[1])bad++}
+  if(n||fail)out.push({name:end.room[k>>1]+' '+KIND[k%2]+' ('+UNIT[k%2]+')',n,lo,hi,avg:sum/n,bad,fail,lim:end.lim[k]});}
+ return out;
+}
+function summary(){
+ const R=data.rows;data.first=R[0].t;data.last=R[0].t;for(const r of R){if(r.t<data.first)data.first=r.t;if(r.t>data.last)data.last=r.t}
+ data.sum=stats();$('sum').textContent='';
+ const put=(cells,cls)=>{const tr=document.createElement('tr');tr.className=cls;for(const c of cells){const td=document.createElement('td');td.textContent=c;if(cls)td.colSpan=4;tr.appendChild(td)}$('sum').appendChild(tr)};
+ for(const s of data.sum){put([s.name],'n');put([...(s.n?[s.lo.toFixed(2),s.avg.toFixed(2),s.hi.toFixed(2)]:['—','—','—']),s.bad.toLocaleString('th-TH')+' แถว'],'')}
+ $('result').hidden=false;sdSay('โหลดครบแล้ว '+R.length.toLocaleString('th-TH')+' แถว  ·  '+when(data.first).slice(0,16)+' ถึง '+when(data.last).slice(0,16));
+}
+const HEAD=['วันที่เวลา','หัว 1 ห้อง','หัว 1 อุณหภูมิ (°C)','หัว 1 ความชื้น (%RH)','หัว 2 ห้อง','หัว 2 อุณหภูมิ (°C)','หัว 2 ความชื้น (%RH)','สถานะอุณหภูมิ 1','สถานะความชื้น 1','สถานะอุณหภูมิ 2','สถานะความชื้น 2','สุขภาพหัว 1 (%)','สุขภาพหัว 2 (%)','หมายเลขหัว 1','หมายเลขหัว 2','MAC'];
+const line16=r=>{const b=data.bases[r.b],s=r.s.map(k=>WORD[k]||'');return[r.t,b.room[0],r.x[0],r.x[1],b.room[1],r.x[2],r.x[3],...s,r.q[0],r.q[1],b.sn[0],b.sn[1],b.mac]};
+function save(parts,type,ext){
+ const d=new Date((data.last+25200)*1000),a=document.createElement('a');a.href=URL.createObjectURL(new Blob(parts,{type}));
+ a.download='SD_'+data.name+'_'+d.getUTCFullYear()+pad(d.getUTCMonth()+1)+pad(d.getUTCDate())+'_'+(data.days?data.days+'วัน':'ทั้งหมด')+'.'+ext;
+ document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);sdSay('บันทึก '+a.download+' แล้ว');
+}
+$('csv').onclick=()=>{
+ const q=s=>{s=String(s);if(/^[=+\-@]/.test(s))s="'"+s;return/[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s},out=['\ufeff'+HEAD.join(',')+'\r\n'];
+ for(const r of data.rows)out.push(line16(r).map((c,i)=>i?c===null?'':typeof c==='number'?c:q(c):when(c)).join(',')+'\r\n');
+ save(out,'text/csv;charset=utf-8','csv');
+};
+async function zip(files){                       // files: [ชื่อ, [ชิ้นข้อความ]]
+ const enc=new TextEncoder(),parts=[],dir=[];let at=0;
+ for(const [name,chunks] of files){
+  const raw=chunks.map(c=>enc.encode(c)),nm=enc.encode(name);let crc=0,size=0;for(const u of raw){crc=CRC(u,crc);size+=u.length}
+  let body=raw,packed=size,way=0;
+  if(window.CompressionStream){const u=new Uint8Array(await new Response(new Blob(raw).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer());body=[u];packed=u.length;way=8}
+  const h=new DataView(new ArrayBuffer(26));[[0,20],[2,2048],[4,way],[6,0],[8,33]].forEach(([o,v])=>h.setUint16(o,v,true));h.setUint32(10,crc,true);h.setUint32(14,packed,true);h.setUint32(18,size,true);h.setUint16(22,nm.length,true);
+  parts.push(new Uint8Array([80,75,3,4]),h.buffer,nm,...body);
+  const tail=new DataView(new ArrayBuffer(14));tail.setUint32(10,at,true);dir.push(new Uint8Array([80,75,1,2,20,0]),h.buffer,tail.buffer,nm);at+=30+nm.length+packed;
+ }
+ let n=0;for(const d of dir)n+=d.byteLength;const e=new DataView(new ArrayBuffer(22));e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,n,true);e.setUint32(16,at,true);
+ return[...parts,...dir,e.buffer];
+}
+$('xlsx').onclick=async()=>{
+ const b=$('xlsx');b.disabled=true;b.textContent='กำลังสร้างไฟล์';await wait(30);
+ try{
+  const X='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n',M='http://schemas.openxmlformats.org/',NS='xmlns="'+M+'spreadsheetml/2006/main"',esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]).replace(/[\x00-\x08\x0b\x0c\x0e-\x1f]/g,'');
+  const words=new Map(),word=s=>{if(!words.has(s))words.set(s,words.size);return words.get(s)};
+  const cell=(c,col,row,st)=>c===null||c===''||c===undefined?'':'<c r="'+String.fromCharCode(65+col)+row+'"'+(st?' s="'+st+'"':'')+(typeof c==='number'?'><v>'+c+'</v></c>':' t="s"><v>'+word(c)+'</v></c>');
+  const row=(cells,i,st)=>'<row r="'+i+'">'+cells.map((c,j)=>cell(c,j,i,typeof st==='function'?st(j,c):st)).join('')+'</row>';
+  const sheet=(w,freeze,rows)=>[X+'<worksheet '+NS+'><sheetViews><sheetView workbookViewId="0">'+(freeze?'<pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/>':'')+'</sheetView></sheetViews><cols>'+w.map((x,i)=>'<col min="'+(i+1)+'" max="'+(i+1)+'" width="'+x+'" customWidth="1"/>').join('')+'</cols><sheetData>',...rows,'</sheetData></worksheet>'];
+  const xl=t=>(t+25200)/86400+25569,body=[row(HEAD,1,1)];
+  for(let i=0;i<data.rows.length;i+=4000){let s='';const n=Math.min(i+4000,data.rows.length);for(let k=i;k<n;k++){const r=data.rows[k],c=line16(r);c[0]=xl(c[0]);s+=row(c,k+2,j=>j===0?2:j===2||j===3||j===5||j===6?3:0)}body.push(s);await wait(0)}
+  const last=data.bases[data.bases.length-1],T=[['ข้อมูลจาก SD Card ของเครื่อง PharmaLogger'],['เครื่อง',data.name],['ช่วงข้อมูล',when(data.first)+' ถึง '+when(data.last)],['จำนวนแถว',data.rows.length],['หมายเลขหัววัด',last.sn.filter(Boolean).join(', ')],[],['ช่องวัด','เกณฑ์ต่ำสุด','เกณฑ์สูงสุด','ค่าต่ำสุด','ค่าเฉลี่ย','ค่าสูงสุด','จำนวนค่า','นอกเกณฑ์ (แถว)','อ่านไม่ได้ (แถว)'],
+   ...data.sum.map(s=>[s.name,s.lim[0],s.lim[1],s.n?s.lo:null,s.n?Math.round(s.avg*100)/100:null,s.n?s.hi:null,s.n,s.bad,s.fail])];
+  const top=T.map((c,i)=>row(c,i+1,j=>i===0||i===6?1:i>6&&j>0&&j<6?3:0));
+  const one=sheet([38,13,13,12,12,12,12,16,16],0,top),two=sheet([20,24,13,13,24,13,13,18,18,18,18,11,11,14,14,16],1,body);
+  const rel=a=>X+'<Relationships xmlns="'+M+'package/2006/relationships">'+a.map(([i,t,g])=>'<Relationship Id="'+i+'" Type="'+M+'officeDocument/2006/relationships/'+t+'" Target="'+g+'"/>').join('')+'</Relationships>',ct='application/vnd.openxmlformats-officedocument.spreadsheetml.';
+  const parts=await zip([['[Content_Types].xml',[X+'<Types xmlns="'+M+'package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="'+ct+'sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="'+ct+'styles+xml"/><Override PartName="/xl/sharedStrings.xml" ContentType="'+ct+'sharedStrings+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="'+ct+'worksheet+xml"/><Override PartName="/xl/worksheets/sheet2.xml" ContentType="'+ct+'worksheet+xml"/></Types>']],
+   ['_rels/.rels',[rel([['rId1','officeDocument','xl/workbook.xml']])]],['xl/workbook.xml',[X+'<workbook '+NS+' xmlns:r="'+M+'officeDocument/2006/relationships"><sheets><sheet name="สรุป" sheetId="1" r:id="rId1"/><sheet name="DATA" sheetId="2" r:id="rId2"/></sheets></workbook>']],
+   ['xl/_rels/workbook.xml.rels',[rel([['rId1','worksheet','worksheets/sheet1.xml'],['rId2','worksheet','worksheets/sheet2.xml'],['rId3','styles','styles.xml'],['rId4','sharedStrings','sharedStrings.xml']])]],
+   ['xl/styles.xml',[X+'<styleSheet '+NS+'><numFmts count="2"><numFmt numFmtId="164" formatCode="dd/mm/yyyy\\ hh:mm:ss"/><numFmt numFmtId="165" formatCode="0.00"/></numFmts><fonts count="2"><font><sz val="11"/><name val="Tahoma"/></font><font><b/><sz val="11"/><name val="Tahoma"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="4"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/><xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="165" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>']],
+   ['xl/worksheets/sheet1.xml',one],['xl/worksheets/sheet2.xml',two],['xl/sharedStrings.xml',[X+'<sst '+NS+' uniqueCount="'+words.size+'">'+[...words.keys()].map(w=>'<si><t xml:space="preserve">'+esc(w)+'</t></si>').join('')+'</sst>']]]);
+  save(parts,ct+'sheet','xlsx');
+ }catch(e){sdSay('สร้างไฟล์ Excel ไม่สำเร็จ ลองบันทึกเป็น CSV',1)}
+ b.disabled=false;b.textContent='บันทึก Excel';
+};
+for(const b of $('range').children)b.onclick=()=>{if(job)return;days=+b.dataset.d;for(const x of $('range').children)x.setAttribute('aria-pressed',x===b)};
+$('load').onclick=()=>{if(job){job.end='หยุดโหลดแล้ว';$('load').disabled=true}else if(chars[5])download(days)};
 window.addEventListener('pagehide',()=>stop('เปิดรับอีกครั้งที่ P4 เพื่อเชื่อมต่อ'));
 if(!window.isSecureContext||!navigator.bluetooth){
  btn.disabled=true;text('title','เบราว์เซอร์นี้ใช้ Bluetooth ไม่ได้');
